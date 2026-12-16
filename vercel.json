@@ -1,1 +1,1 @@
-{"framework":null,"buildCommand":null,"installCommand":null,"outputDirectory":"site"}
+{"framework":null,"buildCommand":null,"installCommand":null,"outputDirectory":"site","functions":{"api/ask.js":{"maxDuration":300,"includeFiles":"api/_data/**"}}}

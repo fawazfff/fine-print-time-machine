@@ -30,6 +30,10 @@ We measured what Savant is good and bad at on the way, and designed around it:
 
 So the site is pre-built from precise questions, not live open-ended search.
 
+## Try it live
+
+The site has an "Ask Savant yourself" box (`api/ask.js`). Pick a platform, ask a question: Savant reads that platform's whole policy history (up to ~450K tokens) in one request, typically 10 to 40 seconds, and every quote it returns is re-checked word for word against the policy before it is shown. Needs `SUBQ_API_KEY` set as a server environment variable.
+
 ## Not trusting the model: the verification pipeline
 
 A model reading 2 million tokens writes persuasive stories, so nothing is published on its word alone:

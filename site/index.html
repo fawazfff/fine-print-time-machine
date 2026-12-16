@@ -76,6 +76,18 @@ summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weig
 .tl i{display:block;height:14px;background:var(--accent);border-radius:7px}
 .tl em{font-style:normal;color:var(--mute);text-align:right}
 pre.prompt{background:var(--ink);color:#e6eefa;border-radius:16px;padding:22px;overflow:auto;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;max-width:880px}
+.try{background:var(--tint);border-radius:24px;padding:32px;margin-top:30px;max-width:880px}
+.try form{display:grid;gap:14px}
+.try label{font-weight:600;font-size:15px;display:block;margin-bottom:6px}
+.try select,.try textarea{width:100%;font:17px "Hanken Grotesk",sans-serif;padding:12px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink)}
+.try textarea{min-height:92px;resize:vertical}
+.try .ex{display:flex;flex-wrap:wrap;gap:8px}
+.try .ex button{font:500 15px "Hanken Grotesk",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+.try .ex button:hover{background:var(--sky)}
+#out{margin-top:22px}
+#out .ans{font-size:20px;line-height:1.5;margin:0 0 16px}
+#out .meta{color:var(--mute);font-size:15px;margin:0 0 14px}
+.btn[disabled]{opacity:.6;cursor:wait}
 .faq{max-width:760px;margin-top:28px}
 .faq details{border-top:1px solid var(--line);margin:0}
 .faq summary{color:var(--ink);font-size:19px;padding:10px 0;min-height:56px}
@@ -96,7 +108,7 @@ footer a{color:var(--ink)}
 <div class="hero">
 <div class="wrap">
 <nav aria-label="Main"><a class="brand" href="#">Fine Print Time Machine</a>
-<div class="links"><a class="hide" href="#how">How it works</a><a class="hide" href="#replay">Replay the run</a><a href="#findings">Findings</a><a class="hide" href="#faq">Questions</a></div></nav>
+<div class="links"><a class="hide" href="#how">How it works</a><a class="hide" href="#try">Try it</a><a class="hide" href="#replay">Replay the run</a><a href="#findings">Findings</a><a class="hide" href="#faq">Questions</a></div></nav>
 <div class="in">
 <h1>21 privacy policies, <span class="ink">read at once</span></h1>
 <p class="lede">SubQ Savant read the privacy policies of <b id="nplat"></b> platforms as they stood every six months since 2022, in a single request. These are the things that only show up when you read them side by side. Each one links to the exact words.</p>
@@ -126,6 +138,17 @@ footer a{color:var(--ink)}
 </div>
 <p class="plats" id="platlist"></p>
 <p class="sub" id="howstats"></p>
+</div></section>
+
+<section id="try"><div class="wrap">
+<h2>Ask Savant yourself</h2>
+<p class="sub">Pick a platform and ask anything about its privacy policy. Savant reads that platform's whole history (up to 450,000 tokens) in one request, usually in 10 to 40 seconds. Any quote it gives is re-checked word for word before you see it.</p>
+<div class="try"><form id="askf">
+<div><label for="ap">Platform</label><select id="ap"></select></div>
+<div><label for="aq">Your question</label><textarea id="aq" maxlength="300" placeholder="How long does Spotify keep my data after I delete my account?"></textarea></div>
+<div class="ex" id="aex"></div>
+<div><button class="btn accent" id="ago" type="submit">Ask Savant</button></div>
+</form><div id="out" aria-live="polite"></div></div>
 </div></section>
 
 <section id="replay"><div class="wrap">
@@ -194,6 +217,22 @@ const C=STATS.calls,mx=Math.max(...C.map(c=>c[1])),sum=C.reduce((a,c)=>a+c[1],0)
 $('#runstats').innerHTML=[[C.length,'requests, each with the full corpus'],['~'+(STATS.tokens/1e6).toFixed(2)+'M','tokens read per request'],[Math.round(STATS.wall/60)+' min','wall time, two at a time'],[Math.round(sum/C.length)+' s','average per request'],[STATS.candidates+' → '+DATA.length,'first drafts → published']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
 $('#tl').innerHTML=C.map(c=>`<div><span>${esc(TH[c[0]]||c[0])}</span><i style="width:${Math.max(4,c[1]/mx*100)}%"></i><em>${c[1]} s</em></div>`).join('');
 $('#prompt').textContent=STATS.prompt;
+const APL=(STATS.names||[]).filter(n=>n!=='Mastodon');
+$('#ap').innerHTML=APL.map(n=>`<option${n==='Spotify'?' selected':''}>${esc(n)}</option>`).join('');
+const EXS=[['Spotify','How long does Spotify keep my data after I delete my account?'],['TikTok','Does TikTok use face or voice data, and for what?'],['Facebook','What does Facebook say about using my photos or posts to train AI?'],['Reddit','Who does Reddit share my information with?']];
+$('#aex').innerHTML=EXS.map((e,i)=>`<button type="button" data-i="${i}">${esc(e[0])}: ${esc(e[1])}</button>`).join('');
+document.querySelectorAll('#aex button').forEach(b=>b.onclick=()=>{const e=EXS[b.dataset.i];$('#ap').value=e[0];$('#aq').value=e[1];$('#aq').focus()});
+$('#askf').onsubmit=async ev=>{ev.preventDefault();const go=$('#ago'),out=$('#out'),plat=$('#ap').value,q=$('#aq').value.trim();
+ if(q.length<8){out.innerHTML='<p class="meta">Type a question first.</p>';return}
+ go.disabled=true;go.textContent='Savant is reading…';out.innerHTML='<p class="meta" id="wt">Reading all of '+esc(plat)+"'s policy history in one request…</p>";
+ try{const r=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({platform:plat,question:q})});
+  const rd=r.body.getReader(),dc=new TextDecoder();let buf='',fin=null;
+  for(;;){const {value,done}=await rd.read();if(done)break;buf+=dc.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){const l=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!l)continue;const o=JSON.parse(l);if(o.wait!==undefined){const w=$('#wt');if(w)w.textContent='Reading all of '+plat+"'s policy history… "+o.wait+' s';}else fin=o}}
+  if(buf.trim())fin=JSON.parse(buf.trim());
+  if(!fin||fin.error)out.innerHTML='<p class="meta">'+esc(fin&&fin.error||'No answer came back. Try again.')+'</p>';
+  else out.innerHTML=`<p class="ans">${esc(fin.answer)}</p><p class="meta">Savant read ~${(fin.tokens/1000).toFixed(0)}K tokens of ${esc(plat)}'s policies in ${fin.seconds} s. ${fin.evidence.length} quotes checked word for word${fin.dropped?`; ${fin.dropped} dropped because they could not be found`:''}.</p><ul class="ev">${fin.evidence.map(e=>`<li><span class="src">${esc(plat)}, policy as of ${esc(e.as_of)}</span><q>${esc(e.quote)}</q><span class="tick">Found word for word in ${esc(plat)}'s policy</span></li>`).join('')}</ul>`;
+ }catch(e){out.innerHTML='<p class="meta">Something went wrong reaching Savant. Try again in a minute.</p>'}
+ go.disabled=false;go.textContent='Ask Savant'};
 chips();draw();
 </script>
 </body></html>
