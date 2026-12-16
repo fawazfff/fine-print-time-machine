@@ -4,7 +4,7 @@
 
 Built for the Contextmaxxing Competition (Best Document Intelligence). #BuiltWithSavant
 
-**Live site:** _added after deploy_ · **Demo video / X post:** _added after posting_
+**Live site:** https://fine-print-time-machine.vercel.app · **Demo video / X post:** _added after posting_
 
 ## Why this needs a 4M-token window
 

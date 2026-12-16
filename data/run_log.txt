@@ -1,0 +1,15 @@
+ai_chats stage1 169 s 4 items
+ai_training stage1 207 s 3 items
+location stage1 156 s 3 items
+face_biometrics stage1 214 s 3 items
+children_teens stage1 146 s 4 items
+sharing_selling stage1 220 s 5 items
+retention_deletion stage1 282 s 5 items
+government_requests stage1 334 s 5 items
+transfers_legal_basis stage1 313 s 3 items
+opt_outs stage1 212 s 4 items
+paid_tiers stage1 158 s 3 items
+sensitive_data stage1 217 s 5 items
+inferences_profiling stage1 117 s 4 items
+other_people stage1 210 s 4 items
+DONE 1697 s candidates 55 published 55
