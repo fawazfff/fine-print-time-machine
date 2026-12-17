@@ -61,7 +61,7 @@ The site has a live box (`api/ask.js`). Pick one platform, compare a few, or put
 
 ![Ask Savant](docs/img/5-ask-savant.png)
 
-Measured live: one platform 8 to 40 s (Facebook, the biggest, 39 s), three platforms 17 to 31 s, all 21 platforms (2.05M tokens) 25 to 75 s. Visitors can use a saved example for an instant answer, or paste their own SubQ key if the shared one is busy. It needs `SUBQ_API_KEY` as a server environment variable.
+Measured live: one platform 8 to 40 s (Facebook, the biggest, 39 s), three platforms 17 to 31 s, all 21 platforms (2.05M tokens) 25 to 75 s. Visitors can use a saved example for an instant answer, or ask their own live question (each visitor gets a few per hour). It needs `SUBQ_API_KEY` as a server environment variable.
 
 ## Run it yourself
 

@@ -175,7 +175,7 @@ details[open]>.ev{animation:rise .3s ease-out both}
 <div id="few" hidden><div class="checks" id="ac" role="group" aria-label="Platforms to compare"></div></div>
 <div><label for="aq">Your question</label><textarea id="aq" maxlength="300" placeholder="How long does Spotify keep my data after I delete my account?"></textarea></div>
 <div class="ex" id="aex"></div>
-<details class="own"><summary>Use your own key</summary><p>Busy, or hit the hourly limit? Paste your own SubQ key. It is sent only with your question, never stored.</p><input id="ak" type="password" autocomplete="off" placeholder="sk-..." aria-label="Your SubQ API key"></details>
+
 <div><button class="btn accent" id="ago" type="submit">Ask Savant</button></div>
 </form><div id="out" aria-live="polite"></div></div>
 </div></section>
@@ -266,7 +266,7 @@ $('#askf').onsubmit=async ev=>{ev.preventDefault();const go=$('#ago'),out=$('#ou
  if(sc==='few'&&platforms.length<2){out.innerHTML='<p class="meta">Tick at least two platforms to compare.</p>';return}
  const label=sc==='all'?'all 21 platforms':platforms.join(', ');
  go.disabled=true;go.textContent='Savant is reading…';out.innerHTML='<p class="meta" id="wt">Reading '+esc(label)+' in one request…</p>';
- try{const r=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({platforms,question:q,key:$('#ak').value.trim()})});
+ try{const r=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({platforms,question:q})});
   const rd=r.body.getReader(),dc=new TextDecoder();let buf='',fin=null;
   for(;;){const {value,done}=await rd.read();if(done)break;buf+=dc.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){const l=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!l)continue;const o=JSON.parse(l);if(o.wait!==undefined){const w=$('#wt');if(w)w.textContent='Reading '+label+'… '+o.wait+' s'}else fin=o}}
   if(buf.trim())fin=JSON.parse(buf.trim());

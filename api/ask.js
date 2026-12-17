@@ -26,15 +26,12 @@ module.exports = async (req, res) => {
   const text = picked.map(p => texts[p]).join('\n');
   const toks = Math.round(text.length / 4);
   if (!all && toks > 700000) return fail('That is ' + Math.round(toks / 1000) + 'K tokens; pick fewer platforms (up to about 700K), or choose All 21 platforms.');
-  const own = typeof b.key === 'string' && /^sk-[\w-]{10,}$/.test(b.key.trim()) ? b.key.trim() : '';
-  const key = own || process.env.SUBQ_API_KEY;
+  const key = process.env.SUBQ_API_KEY;
   const ip = String(req.headers['x-forwarded-for'] || 'x').split(',')[0].trim();
   const now = Date.now(), list = (hits.get(ip) || []).filter(t => now - t < 3600e3);
-  if (!own) {
-    if (list.length >= PER_HOUR) return fail('Hourly limit reached for this visitor. Paste your own SubQ key under "Use your own key" to continue.', 429);
-    if (active >= MAX_ACTIVE) return fail('Savant is busy with other visitors. Try again in a minute.', 429);
-    if (all && deep) return fail('Another visitor is running an all-platform question (they take a few minutes). Try one platform, or try again shortly.', 429);
-  }
+  if (list.length >= PER_HOUR) return fail('You have used your live questions for this hour. The saved examples are still open, or try again later.', 429);
+  if (active >= MAX_ACTIVE) return fail('Savant is busy with other visitors. Try again in a minute.', 429);
+  if (all && deep) return fail('Another visitor is running an all-platform question (they take a few minutes). Try one platform, or try again shortly.', 429);
   list.push(now); hits.set(ip, list); active++; if (all) deep = true;
   const multi = picked.length > 1;
   const prompt = text + `\n\nAbove are the full privacy policy histories of ${all ? 'all 21 platforms' : picked.join(', ')}, captured every six months (blocks start with '=== <platform> | Privacy Policy | as of <date> ===').
