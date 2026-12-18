@@ -2,11 +2,14 @@
 
 **Savant reads the privacy policies of 21 platforms, as they stood every six months since 2022, in a single request, and finds the patterns that only show up when you read them all at once.**
 
-Built for the SubQ Contextmaxxing Competition, *Best Document Intelligence*.
+Built for the SubQ Contextmaxxing Competition, **Best Document Intelligence ($5,000 prize)**.
 
 **[Live site](https://fine-print-time-machine.vercel.app)** · **[Demo video (1:34)](docs/demo.mp4)** · [Ask Savant live](https://fine-print-time-machine.vercel.app/#try)
 
 [![Fine Print Time Machine](docs/img/1-hero.png)](https://fine-print-time-machine.vercel.app)
+
+**Competition post:** Add the public X thread URL here before submitting.
+
 
 ## The problem
 
@@ -97,3 +100,7 @@ So the pre-built findings come from precise questions, and the live box scopes q
 ## Data and credit
 
 Policy texts come from the [Platform Governance Archive](https://github.com/OpenTermsArchive/pga-versions) by [Open Terms Archive](https://opentermsarchive.org), under the [ODC-By](https://opendatacommons.org/licenses/by/1-0/) licence.
+
+## AI assistance
+
+AI tools were used to assist with parts of the implementation, debugging and documentation. The project direction and final submission are by Fawaz Ibrahim.
