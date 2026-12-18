@@ -8,15 +8,11 @@ RAW=open(os.path.join(DATA,'policies_snapshots.txt')).read()
 os.makedirs(os.path.join(DATA,'raw'),exist_ok=True)
 API="https://api.subq.ai/v1/responses"; MODEL="subq-savant-1.4"
 HDR={"Authorization":"Bearer "+os.environ["SUBQ_API_KEY"]} if os.environ.get("SUBQ_API_KEY") else {}
-def norm(s):
-    s=re.sub(r'\[([^\]]*)\]\([^)]*\)',r'\1',s); s=re.sub(r'[“”]','"',re.sub(r'[‘’]',"'",s)); s=re.sub(r'[*_#>`|\\]','',s)
-    return re.sub(r'\s+',' ',s).strip().lower()
-PLAT={}
-for sec in re.split(r'(?m)^=== ',RAW)[1:]:
-    head,_,body=sec.partition(' ===')
-    PLAT[head.split(' | ')[0].strip()]=PLAT.get(head.split(' | ')[0].strip(),'')+' '+norm(body)
-LOW={k.lower():k for k in PLAT}
-ALIAS={'meta (facebook)':'facebook','meta':'facebook','truth social':'truthsocial'}
+sys.path.insert(0, HERE)
+from verification import norm, parse_snapshots, scoped as verify_scoped
+SNAPSHOTS = parse_snapshots(RAW)
+ALIAS = {'meta (facebook)':'facebook', 'meta':'facebook', 'truth social':'truthsocial'}
+
 INTRO="""Above are the privacy policies of 21 social media and consumer platforms, captured every six months from September 2022 to December 2026. Each block starts with '=== <platform> | Privacy Policy | as of <date> ===' (some say UNCHANGED or SAME TEXT).
 """
 TASK="""Task: find cross-platform findings about: __T__.
@@ -60,8 +56,8 @@ def parse(o,arr=True):
     try: return json.loads(m.group(0))
     except: return None
 def scoped(e):
-    p=e.get('platform','').strip().lower(); k=LOW.get(p) or LOW.get(ALIAS.get(p,''))
-    return bool(k) and norm(e.get('quote','')) in PLAT[k]
+    return verify_scoped(e, SNAPSHOTS, ALIAS)
+
 def stage1(name):
     s=time.time(); o=post(RAW+"\n\n"+INTRO+TASK.replace('__T__',THEMES[name]),24000)
     open(os.path.join(DATA,'raw',name+'.txt'),'w').write(o)

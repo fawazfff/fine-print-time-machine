@@ -6,6 +6,15 @@ const DIR = path.join(__dirname, '_data');
 const NAMES = fs.readdirSync(DIR).map(f => f.replace(/\.txt$/, ''));
 const norm = s => String(s).replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
   .replace(/[*_#>|`]/g, '').replace(/\s+/g, ' ').toLowerCase().trim();
+function parseSnapshots(text) {
+  const re = /^===\s*(.*?)\s*\|\s*Privacy Policy\s*\|\s*as of\s*(\d{4}-\d{2}-\d{2})\s*===\s*$/gm;
+  const matches = [...text.matchAll(re)];
+  return matches.map((m, i) => ({
+    platform: m[1].trim(),
+    as_of: m[2],
+    text: text.slice(m.index + m[0].length, i + 1 < matches.length ? matches[i + 1].index : text.length)
+  }));
+}
 const hits = new Map(); // ip -> [timestamps], best-effort limit per warm instance
 let active = 0, deep = false;
 const MAX_ACTIVE = 4, PER_HOUR = 8;
@@ -23,6 +32,10 @@ module.exports = async (req, res) => {
   if (!picked.length || picked.some(p => !NAMES.includes(p))) return fail('Pick at least one platform.');
   if (question.length < 8 || question.length > 300) return fail('Ask a question between 8 and 300 characters.');
   const texts = Object.fromEntries(picked.map(p => [p, fs.readFileSync(path.join(DIR, p + '.txt'), 'utf8')]));
+  const snapshots = new Map();
+  for (const p of picked) {
+    for (const snap of parseSnapshots(texts[p])) snapshots.set(p + '|' + snap.as_of, norm(snap.text));
+  }
   const text = picked.map(p => texts[p]).join('\n');
   const toks = Math.round(text.length / 4);
   if (!all && toks > 700000) return fail('That is ' + Math.round(toks / 1000) + 'K tokens; pick fewer platforms (up to about 700K), or choose All 21 platforms.');
@@ -62,7 +75,11 @@ Return ONLY JSON: {"answer": "2-5 plain sentences", "evidence": [{"platform": "n
     if (!m) throw new Error('Savant did not return an answer in time. Try a more specific question.');
     const j = JSON.parse(m[0]);
     const alias = n => { n = String(n || '').toLowerCase().replace(/[^a-z]/g, ''); return picked.find(p => p.toLowerCase() === n) || (n === 'meta' ? 'Facebook' : (picked.length === 1 ? picked[0] : null)); };
-    const ev = (j.evidence || []).map(e => { const p = alias(e.platform); return { platform: p, as_of: e.as_of, quote: e.quote, ok: !!p && norm(e.quote).length > 12 && norm(texts[p] || '').includes(norm(e.quote)) }; });
+    const ev = (j.evidence || []).map(e => {
+      const p = alias(e.platform), as_of = String(e.as_of || '').trim();
+      const snapshot = p && /^\d{4}-\d{2}-\d{2}$/.test(as_of) ? snapshots.get(p + '|' + as_of) : null;
+      return { platform: p, as_of, quote: e.quote, ok: !!snapshot && norm(e.quote).length > 12 && snapshot.includes(norm(e.quote)) };
+    });
     sse(res, { done: true, seconds: Math.round((Date.now() - t0) / 1000), tokens: toks, scope: all ? 'all 21 platforms' : picked.join(', '), answer: j.answer, evidence: ev.filter(e => e.ok), dropped: ev.filter(e => !e.ok).length });
   } catch (e) { clearInterval(hb); sse(res, { error: String(e.message || e) }); }
   finally { active--; if (all) deep = false; res.end(); }

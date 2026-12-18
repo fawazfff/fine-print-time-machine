@@ -2,11 +2,14 @@
 
 **Savant reads the privacy policies of 21 platforms, as they stood every six months since 2022, in a single request, and finds the patterns that only show up when you read them all at once.**
 
-Built for the SubQ Contextmaxxing Competition, *Best Document Intelligence*.
+Built for the SubQ Contextmaxxing Competition, **Best Document Intelligence ($5,000 prize)**.
 
 **[Live site](https://fine-print-time-machine.vercel.app)** · **[Demo video (1:34)](docs/demo.mp4)** · [Ask Savant live](https://fine-print-time-machine.vercel.app/#try)
 
 [![Fine Print Time Machine](docs/img/1-hero.png)](https://fine-print-time-machine.vercel.app)
+
+**Competition post:** Add the public X thread URL here before submitting.
+
 
 ## The problem
 
@@ -23,7 +26,7 @@ Savant's 4M-token context window lets us put **all 134 policy versions of 21 pla
 | Corpus | 21 platforms, 134 distinct policy versions, 2.05M tokens |
 | Model | `subq-savant-1.4`, one request per question, full corpus every time |
 | Run behind the site | 14 topic questions, each over the full corpus (28 min wall time, two at a time) |
-| Result | 55 findings, 185 quotes, every quote verified word for word |
+| Result | 55 findings, 185 quotes, every quote verified against its cited platform snapshot and date |
 
 Platforms: BeReal, Bluesky, Facebook, Instagram, LinkedIn, Mastodon, Pinterest, Quora, Reddit, Snapchat, Spotify, Telegram, Threads, TikTok, TruthSocial, Tumblr, Twitch, Twitter, WhatsApp, X, YouTube.
 
@@ -94,6 +97,16 @@ So the pre-built findings come from precise questions, and the live box scopes q
 - Savant sometimes returns nothing on hard open-ended questions; the pipeline retries with a larger budget.
 - Summaries are AI-generated and checked against the quoted text. They are not legal advice. Read the quotes.
 
+## Tests
+
+```bash
+python -m unittest discover -s tests
+```
+
 ## Data and credit
 
 Policy texts come from the [Platform Governance Archive](https://github.com/OpenTermsArchive/pga-versions) by [Open Terms Archive](https://opentermsarchive.org), under the [ODC-By](https://opendatacommons.org/licenses/by/1-0/) licence.
+
+## AI assistance
+
+AI tools were used to assist with parts of the implementation, debugging and documentation. The project direction and final submission are by Fawaz Ibrahim.
