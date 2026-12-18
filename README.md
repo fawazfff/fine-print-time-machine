@@ -26,7 +26,7 @@ Savant's 4M-token context window lets us put **all 134 policy versions of 21 pla
 | Corpus | 21 platforms, 134 distinct policy versions, 2.05M tokens |
 | Model | `subq-savant-1.4`, one request per question, full corpus every time |
 | Run behind the site | 14 topic questions, each over the full corpus (28 min wall time, two at a time) |
-| Result | 55 findings, 185 quotes, every quote verified word for word |
+| Result | 55 findings, 185 quotes, every quote verified against its cited platform snapshot and date |
 
 Platforms: BeReal, Bluesky, Facebook, Instagram, LinkedIn, Mastodon, Pinterest, Quora, Reddit, Snapchat, Spotify, Telegram, Threads, TikTok, TruthSocial, Tumblr, Twitch, Twitter, WhatsApp, X, YouTube.
 
@@ -96,6 +96,12 @@ So the pre-built findings come from precise questions, and the live box scopes q
 - Policies are sampled every six months, so dates mean "as of that snapshot", not "the day it changed".
 - Savant sometimes returns nothing on hard open-ended questions; the pipeline retries with a larger budget.
 - Summaries are AI-generated and checked against the quoted text. They are not legal advice. Read the quotes.
+
+## Tests
+
+```bash
+python -m unittest discover -s tests
+```
 
 ## Data and credit
 
