@@ -4,11 +4,13 @@
 
 Built for the SubQ Contextmaxxing Competition, **Best Document Intelligence ($5,000 prize)**.
 
+**Project owner and competition entrant:** Fawaz Ibrahim.
+
 **[Live site](https://fine-print-time-machine.vercel.app)** · **[Demo video (1:34)](docs/demo.mp4)** · [Ask Savant live](https://fine-print-time-machine.vercel.app/#try)
 
 [![Fine Print Time Machine](docs/img/1-hero.png)](https://fine-print-time-machine.vercel.app)
 
-**Competition post:** Add the public X thread URL here before submitting.
+**X entry post:** Add the public post URL here after publishing.
 
 
 ## The problem
@@ -18,6 +20,8 @@ Nobody reads privacy policies. They are long, dull and edited constantly, and th
 A keyword search or a retrieval tool can only fetch passages that already match your query. You cannot search for a pattern you do not know exists, and you cannot compare 21 documents across 4 years by fetching a few paragraphs.
 
 ## How Savant solves it
+
+**Savant integration:** The app calls `https://api.subq.ai/v1/responses` with `subq-savant-1.4`. Each question sends all 134 policy snapshots (about 2.05M tokens) together in one request, rather than splitting the policies into chunks or retrieving a few passages.
 
 Savant's 4M-token context window lets us put **all 134 policy versions of 21 platforms (about 2.05 million tokens) into one request** and ask questions across the whole corpus. No chunking, no embeddings, no retrieval step to miss the thing that matters.
 
