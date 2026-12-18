@@ -1,5 +1,6 @@
 """Pure helpers for exact, date-scoped policy quote verification."""
 import re
+from datetime import date
 
 def norm(text):
     text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", str(text))
@@ -22,6 +23,10 @@ def scoped(evidence, snapshots, aliases=None):
     platform = aliases.get(platform, platform)
     as_of = str(evidence.get("as_of", "")).strip()
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", as_of):
+        return False
+    try:
+        date.fromisoformat(as_of)
+    except ValueError:
         return False
     snapshot = snapshots.get((platform, as_of))
     quote = norm(evidence.get("quote", ""))
