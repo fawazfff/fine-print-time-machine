@@ -17,7 +17,7 @@ for sec in re.split(r'(?m)^=== ',RAW)[1:]:
     parts=head.split(' | ')
     if len(parts) >= 3:
         platform=parts[0].strip().lower()
-        date_match=re.search(r'as of (\\d{4}-\\d{2}-\\d{2})',head)
+        date_match=re.search(r'as of (\d{4}-\d{2}-\d{2})',head)
         if date_match:
             SNAPSHOTS[(platform,date_match.group(1))]=norm(body)
 ALIAS={'meta (facebook)':'facebook','meta':'facebook','truth social':'truthsocial'}
