@@ -7,15 +7,15 @@ const NAMES = fs.readdirSync(DIR).map(f => f.replace(/\.txt$/, ''));
 const norm = s => String(s).replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
   .replace(/[*_#>|`]/g, '').replace(/\s+/g, ' ').toLowerCase().trim();
 function parseSnapshots(text, loadSource = name => fs.readFileSync(path.join(DIR, name + '.txt'), 'utf8'), depth = 0) {
-  const re = /^===\\s*(.*?)\\s*\\|\\s*Privacy Policy\\s*\\|\\s*as of\\s*(\\d{4}-\\d{2}-\\d{2})\\s*===\\s*$/gm;
+  const re = /^===\\s*(.*?)\\s*\\|\\s*Privacy Policy\\s*\\|\\s*as of\\s*(\\d{4}-\\d{2}-\\d{2})(?:\\s*\\|\\s*SAME TEXT AS ([A-Za-z]+) (\\d{4}-\\d{2}-\\d{2}))?\\s*===\\s*$/gm;
   const matches = [...text.matchAll(re)];
   return matches.map((m, i) => {
     let body = text.slice(m.index + m[0].length, i + 1 < matches.length ? matches[i + 1].index : text.length);
     // Some archive entries point to an identical snapshot stored under another platform.
-    const alias = body.trim().match(/^SAME TEXT AS ([A-Za-z]+) (\\d{4}-\\d{2}-\\d{2})$/);
-    if (alias && depth < 3 && NAMES.includes(alias[1])) {
-      const source = parseSnapshots(loadSource(alias[1]), loadSource, depth + 1)
-        .find(s => s.platform.toLowerCase() === alias[1].toLowerCase() && s.as_of === alias[2]);
+    const sourceName = m[3], sourceDate = m[4];
+    if (sourceName && sourceDate && depth < 3 && NAMES.includes(sourceName)) {
+      const source = parseSnapshots(loadSource(sourceName), loadSource, depth + 1)
+        .find(s => s.platform.toLowerCase() === sourceName.toLowerCase() && s.as_of === sourceDate);
       body = source ? source.text : '';
     }
     return { platform: m[1].trim(), as_of: m[2], text: body };
