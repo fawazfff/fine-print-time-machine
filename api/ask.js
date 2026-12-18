@@ -7,12 +7,12 @@ const NAMES = fs.readdirSync(DIR).map(f => f.replace(/\.txt$/, ''));
 const norm = s => String(s).replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
   .replace(/[*_#>|`]/g, '').replace(/\s+/g, ' ').toLowerCase().trim();
 function parseSnapshots(text) {
-  const re = /^===\\s*(.*?)\\s*\\|\\s*Privacy Policy\\s*\\|\\s*as of\\s*(\\d{4}-\\d{2}-\\d{2})\\s*===\\s*$/gm;
-  const headers = []; let m;
-  while ((m = re.exec(text))) headers.push({ platform: m[1].trim(), as_of: m[2], start: re.lastIndex });
-  return headers.map((h, i) => ({
-    ...h,
-    text: text.slice(h.start, i + 1 < headers.length ? headers[i + 1].start - (headers[i + 1].platform.length + headers[i + 1].as_of.length + 35) : text.length)
+  const re = /^===\s*(.*?)\s*\|\s*Privacy Policy\s*\|\s*as of\s*(\d{4}-\d{2}-\d{2})\s*===\s*$/gm;
+  const matches = [...text.matchAll(re)];
+  return matches.map((m, i) => ({
+    platform: m[1].trim(),
+    as_of: m[2],
+    text: text.slice(m.index + m[0].length, i + 1 < matches.length ? matches[i + 1].index : text.length)
   }));
 }
 const hits = new Map(); // ip -> [timestamps], best-effort limit per warm instance
@@ -34,11 +34,7 @@ module.exports = async (req, res) => {
   const texts = Object.fromEntries(picked.map(p => [p, fs.readFileSync(path.join(DIR, p + '.txt'), 'utf8')]));
   const snapshots = new Map();
   for (const p of picked) {
-    const source = texts[p];
-    const re = /^===\\s*(.*?)\\s*\\|\\s*Privacy Policy\\s*\\|\\s*as of\\s*(\\d{4}-\\d{2}-\\d{2})\\s*===\\s*$/gm;
-    const headers = []; let match;
-    while ((match = re.exec(source))) headers.push({ platform: match[1].trim(), as_of: match[2], start: re.lastIndex });
-    headers.forEach((h, i) => snapshots.set(p + '|' + h.as_of, norm(source.slice(h.start, i + 1 < headers.length ? source.lastIndexOf('===', headers[i + 1].start) : source.length))));
+    for (const snap of parseSnapshots(texts[p])) snapshots.set(p + '|' + snap.as_of, norm(snap.text));
   }
   const text = picked.map(p => texts[p]).join('\n');
   const toks = Math.round(text.length / 4);
