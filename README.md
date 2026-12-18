@@ -10,7 +10,7 @@ Built for the SubQ Contextmaxxing Competition, **Best Document Intelligence ($5,
 
 [![Fine Print Time Machine](docs/img/1-hero.png)](https://fine-print-time-machine.vercel.app)
 
-**X entry post:** Add the public post URL here after publishing.
+**X entry post:** [View the original SubQ competition post](https://x.com/fawaztechyt_/status/2133097719883538494).
 
 
 ## The problem
