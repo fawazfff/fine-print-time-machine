@@ -7,7 +7,7 @@ const NAMES = fs.readdirSync(DIR).map(f => f.replace(/\.txt$/, ''));
 const norm = s => String(s).replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
   .replace(/[*_#>|`]/g, '').replace(/\s+/g, ' ').toLowerCase().trim();
 function parseSnapshots(text, loadSource = name => fs.readFileSync(path.join(DIR, name + '.txt'), 'utf8'), depth = 0) {
-  const re = /^===\s*(.*?)\s*\\|\s*Privacy Policy\s*\\|\s*as of\s*(\d{4}-\d{2}-\d{2})(?:\s*\\|\s*SAME TEXT AS ([A-Za-z]+) (\d{4}-\d{2}-\d{2}))?\s*===\s*$/gm;
+  const re = /^===\s*(.*?)\s*\|\s*Privacy Policy\s*\|\s*as of\s*(\d{4}-\d{2}-\d{2})(?:\s*\|\s*SAME TEXT AS ([A-Za-z]+) (\d{4}-\d{2}-\d{2}))?\s*===\s*$/gm;
   const matches = [...text.matchAll(re)];
   return matches.map((m, i) => {
     let body = text.slice(m.index + m[0].length, i + 1 < matches.length ? matches[i + 1].index : text.length);
