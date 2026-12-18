@@ -2,13 +2,13 @@
 import re
 
 def norm(text):
-    text = re.sub(r'\\[([^\\]]*)\\]\\([^)]*\\)', r'\\1', str(text))
+    text = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', str(text))
     text = re.sub(r'[“”]', '"', re.sub(r'[‘’]', "'", text))
-    text = re.sub(r'[*_#>`|\\\\]', '', text)
-    return re.sub(r'\\s+', ' ', text).strip().lower()
+    text = re.sub(r'[*_#>|\x60\\]', '', text)
+    return re.sub(r'\s+', ' ', text).strip().lower()
 
 def parse_snapshots(raw):
-    header = re.compile(r'(?m)^===\\s*(.*?)\\s*\\|\\s*Privacy Policy\\s*\\|\\s*as of\\s*(\\d{4}-\\d{2}-\\d{2})\\s*===\\s*$')
+    header = re.compile(r'(?m)^===\s*(.*?)\s*\|\s*Privacy Policy\s*\|\s*as of\s*(\d{4}-\d{2}-\d{2})\s*===\s*$')
     matches = list(header.finditer(raw))
     snapshots = {}
     for index, match in enumerate(matches):
@@ -21,7 +21,7 @@ def scoped(evidence, snapshots, aliases=None):
     platform = str(evidence.get('platform', '')).strip().lower()
     platform = aliases.get(platform, platform)
     as_of = str(evidence.get('as_of', '')).strip()
-    if not re.fullmatch(r'\\d{4}-\\d{2}-\\d{2}', as_of):
+    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', as_of):
         return False
     snapshot = snapshots.get((platform, as_of))
     quote = norm(evidence.get('quote', ''))
