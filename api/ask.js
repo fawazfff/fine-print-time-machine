@@ -77,7 +77,7 @@ Return ONLY JSON: {"answer": "2-5 plain sentences", "evidence": [{"platform": "n
     const alias = n => { n = String(n || '').toLowerCase().replace(/[^a-z]/g, ''); return picked.find(p => p.toLowerCase() === n) || (n === 'meta' ? 'Facebook' : (picked.length === 1 ? picked[0] : null)); };
     const ev = (j.evidence || []).map(e => {
       const p = alias(e.platform), as_of = String(e.as_of || '').trim();
-      const snapshot = p && /^\\d{4}-\\d{2}-\\d{2}$/.test(as_of) ? snapshots.get(p + '|' + as_of) : null;
+      const snapshot = p && /^\d{4}-\d{2}-\d{2}$/.test(as_of) ? snapshots.get(p + '|' + as_of) : null;
       return { platform: p, as_of, quote: e.quote, ok: !!snapshot && norm(e.quote).length > 12 && snapshot.includes(norm(e.quote)) };
     });
     sse(res, { done: true, seconds: Math.round((Date.now() - t0) / 1000), tokens: toks, scope: all ? 'all 21 platforms' : picked.join(', '), answer: j.answer, evidence: ev.filter(e => e.ok), dropped: ev.filter(e => !e.ok).length });
