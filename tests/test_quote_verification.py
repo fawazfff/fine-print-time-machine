@@ -26,6 +26,14 @@ We retain account information for as long as needed to provide services.
         }
         self.assertFalse(scoped(evidence, self.snapshots))
 
+    def test_impossible_calendar_date_is_rejected(self):
+        evidence = {
+            "platform": "Instagram",
+            "as_of": "2024-99-99",
+            "quote": "We collect device information",
+        }
+        self.assertFalse(scoped(evidence, self.snapshots))
+
     def test_missing_or_malformed_date_is_rejected(self):
         evidence = {
             "platform": "Instagram",
