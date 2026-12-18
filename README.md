@@ -68,7 +68,7 @@ The site has a live box (`api/ask.js`). Pick one platform, compare a few, or put
 
 ![Ask Savant](docs/img/5-ask-savant.png)
 
-Measured live: one platform 8 to 40 s (Facebook, the biggest, 39 s), three platforms 17 to 31 s, all 21 platforms (2.05M tokens) 25 to 75 s. Visitors can use a saved example for an instant answer, or ask their own live question (each visitor gets a few per hour). It needs `SUBQ_API_KEY` as a server environment variable.
+**Production spot-check (18 Dec 2026):** A live TikTok question sent 121,169 tokens and completed in 22 seconds. All 4 returned evidence quotes matched the cited TikTok policy snapshots; none were rejected. Earlier measurements: one platform 8 to 40 s (Facebook, the biggest, 39 s), three platforms 17 to 31 s, and all 21 platforms (2.05M tokens) 25 to 75 s. These are observed runs, not response-time guarantees. Visitors can use a saved example for an instant answer, or ask their own live question (each visitor gets a few per hour). It needs `SUBQ_API_KEY` as a server environment variable.
 
 ## Run it yourself
 
