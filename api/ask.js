@@ -6,14 +6,20 @@ const DIR = path.join(__dirname, '_data');
 const NAMES = fs.readdirSync(DIR).map(f => f.replace(/\.txt$/, ''));
 const norm = s => String(s).replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
   .replace(/[*_#>|`]/g, '').replace(/\s+/g, ' ').toLowerCase().trim();
-function parseSnapshots(text) {
-  const re = /^===\s*(.*?)\s*\|\s*Privacy Policy\s*\|\s*as of\s*(\d{4}-\d{2}-\d{2})\s*===\s*$/gm;
+function parseSnapshots(text, loadSource = name => fs.readFileSync(path.join(DIR, name + '.txt'), 'utf8'), depth = 0) {
+  const re = /^===\\s*(.*?)\\s*\\|\\s*Privacy Policy\\s*\\|\\s*as of\\s*(\\d{4}-\\d{2}-\\d{2})\\s*===\\s*$/gm;
   const matches = [...text.matchAll(re)];
-  return matches.map((m, i) => ({
-    platform: m[1].trim(),
-    as_of: m[2],
-    text: text.slice(m.index + m[0].length, i + 1 < matches.length ? matches[i + 1].index : text.length)
-  }));
+  return matches.map((m, i) => {
+    let body = text.slice(m.index + m[0].length, i + 1 < matches.length ? matches[i + 1].index : text.length);
+    // Some archive entries point to an identical snapshot stored under another platform.
+    const alias = body.trim().match(/^SAME TEXT AS ([A-Za-z]+) (\\d{4}-\\d{2}-\\d{2})$/);
+    if (alias && depth < 3 && NAMES.includes(alias[1])) {
+      const source = parseSnapshots(loadSource(alias[1]), loadSource, depth + 1)
+        .find(s => s.platform.toLowerCase() === alias[1].toLowerCase() && s.as_of === alias[2]);
+      body = source ? source.text : '';
+    }
+    return { platform: m[1].trim(), as_of: m[2], text: body };
+  });
 }
 const hits = new Map(); // ip -> [timestamps], best-effort limit per warm instance
 let active = 0, deep = false;
@@ -84,3 +90,6 @@ Return ONLY JSON: {"answer": "2-5 plain sentences", "evidence": [{"platform": "n
   } catch (e) { clearInterval(hb); sse(res, { error: String(e.message || e) }); }
   finally { active--; if (all) deep = false; res.end(); }
 };
+
+module.exports.parseSnapshots = parseSnapshots;
+module.exports.norm = norm;
